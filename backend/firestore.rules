@@ -1,0 +1,43 @@
+rules_version = '2';
+// All writes go through Cloud Functions (Admin SDK bypasses these rules).
+// Clients may only read what they are allowed to see.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isSuper() { return signedIn() && request.auth.token.superadmin == true; }
+
+    // Whitelisted serial numbers: manufacturer only.
+    match /serials/{serial} {
+      allow read: if isSuper();
+      allow write: if false;
+    }
+
+    // Device secrets: never readable by any client, superadmin included.
+    match /deviceSecrets/{serial} {
+      allow read, write: if false;
+    }
+
+    // Claimed gauges: owner, viewers and manufacturer can read.
+    match /devices/{serial} {
+      allow read: if isSuper()
+        || (signedIn() && (request.auth.uid == resource.data.ownerUid
+                           || request.auth.uid in resource.data.viewerUids));
+      allow write: if false;
+    }
+
+    // Pending setup claims: the user who started it can watch its status.
+    match /claims/{serial} {
+      allow read: if isSuper() || (signedIn() && request.auth.uid == resource.data.uid);
+      allow write: if false;
+    }
+
+    match /auditLog/{id} {
+      allow read: if isSuper();
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

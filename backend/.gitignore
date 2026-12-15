@@ -1,0 +1,6 @@
+.firebaserc
+node_modules/
+functions/lib/
+*.log
+service-account*.json
+.runtimeconfig.json

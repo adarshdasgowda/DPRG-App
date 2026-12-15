@@ -1,0 +1,7 @@
+{
+  "name": "dprg-backend",
+  "private": true,
+  "scripts": {
+    "test:emulator": "npm --prefix functions run build && firebase emulators:exec --project demo-dprg --only auth,firestore,database,functions \"node test/emulator-flow.mjs\""
+  }
+}

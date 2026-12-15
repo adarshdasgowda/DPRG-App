@@ -1,0 +1,23 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "live": {
+      "$serial": {
+        ".read": "auth != null && (auth.token.superadmin === true || root.child('access').child($serial).child(auth.uid).exists())",
+        ".write": "auth != null && auth.token.device === true && auth.token.serial === $serial",
+        ".validate": "newData.hasChildren(['p', 'ts'])",
+        "p": { ".validate": "newData.isNumber()" },
+        "raw": { ".validate": "newData.isNumber()" },
+        "rssi": { ".validate": "newData.isNumber()" },
+        "fw": { ".validate": "newData.isString() && newData.val().length <= 32" },
+        "ts": { ".validate": "newData.val() === now" },
+        "$other": { ".validate": false }
+      }
+    },
+    "access": {
+      ".read": false,
+      ".write": false
+    }
+  }
+}
